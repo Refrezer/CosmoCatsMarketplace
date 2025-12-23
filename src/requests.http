@@ -1,0 +1,26 @@
+### 1. Отримати список товарів (має бути пустим спочатку)
+GET http://localhost:8080/api/products
+
+### 2. Створити правильний "Космічний" товар
+POST http://localhost:8080/api/products
+Content-Type: application/json
+
+{
+  "name": "Super Galaxy Milk",
+  "price": 120.50,
+  "category": "FOOD"
+}
+
+### 3. Створити товар з ПОМИЛКОЮ (немає космічного слова)
+# Очікуємо 400 Bad Request і повідомлення про валідацію
+POST http://localhost:8080/api/products
+Content-Type: application/json
+
+{
+  "name": "Just Bread",
+  "price": 10.0,
+  "category": "FOOD"
+}
+
+### 4. Отримати список знову (має бути 1 товар)
+GET http://localhost:8080/api/products
