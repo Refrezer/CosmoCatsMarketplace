@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: CosmoCatsMarketplace
+
+feature:
+  toggles:
+    cosmoCats: true       # Эта функция включена
+    kittyProducts: false  # Эта функция выключена
