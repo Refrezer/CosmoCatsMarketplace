@@ -1,0 +1,16 @@
+openapi: 3.0.3
+info:
+  title: Cosmo Cats Market
+  version: 1.0.0
+paths:
+  /api/products:
+    get:
+      summary: Get products
+      responses:
+        '200':
+          description: OK
+    post:
+      summary: Create product
+      responses:
+        '201':
+          description: Created
