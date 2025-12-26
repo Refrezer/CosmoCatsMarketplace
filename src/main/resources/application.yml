@@ -1,8 +1,10 @@
 spring:
-  application:
-    name: CosmoCatsMarketplace
-
-feature:
-  toggles:
-    cosmoCats: true       # Эта функция включена
-    kittyProducts: false  # Эта функция выключена
+  datasource:
+    url: jdbc:postgresql://localhost:5432/cosmocats
+    username: user
+    password: password
+  jpa:
+    hibernate:
+      ddl-auto: validate # Ми використовуємо Liquibase, тому Hibernate не чіпає схему
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml

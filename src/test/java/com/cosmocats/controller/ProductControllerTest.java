@@ -3,7 +3,7 @@ package com.cosmocats.controller;
 import com.cosmocats.domain.Product;
 import com.cosmocats.dto.ProductDTO;
 import com.cosmocats.mapper.ProductMapper;
-import com.cosmocats.service.ProductService;
+import com.cosmocats.service.ProductService; // ✅ Перевір, що цей імпорт є!
 import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -12,6 +12,7 @@ import org.springframework.boot.test.mock.mockito.MockBean;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 
+import java.math.BigDecimal;
 import java.util.List;
 
 import static org.mockito.ArgumentMatchers.any;
@@ -37,7 +38,13 @@ class ProductControllerTest {
 
     @Test
     void shouldReturnAllProducts() throws Exception {
-        when(productService.getAll()).thenReturn(List.of(new Product(1L, "Galaxy Bar", 10.0, "FOOD")));
+        Product product = new Product();
+        product.setId(1L);
+        product.setName("Galaxy Bar");
+        product.setPrice(BigDecimal.valueOf(10.0));
+        product.setDescription("Delicious space snack");
+
+        when(productService.getAll()).thenReturn(List.of(product));
         when(productMapper.toDTO(any())).thenReturn(new ProductDTO());
 
         mockMvc.perform(get("/api/products"))
@@ -49,13 +56,16 @@ class ProductControllerTest {
     void shouldCreateProduct_WhenValid() throws Exception {
         ProductDTO dto = new ProductDTO();
         dto.setName("Super Star");
-        dto.setPrice(100.0);
-        dto.setCategory("TOYS");
+        dto.setPrice(BigDecimal.valueOf(100.0));
+        dto.setStockQuantity(5);
+        dto.setCategoryId(1L);
 
-        Product product = new Product(1L, "Super Star", 100.0, "TOYS");
+        Product product = new Product();
+        product.setId(1L);
+        product.setName("Super Star");
 
-        when(productMapper.toEntity(any())).thenReturn(product);
-        when(productService.save(any())).thenReturn(product);
+        // ✅ ВИПРАВЛЕННЯ: вказуємо клас явно (ProductDTO.class), щоб уникнути помилки
+        when(productService.save(any(ProductDTO.class))).thenReturn(product);
         when(productMapper.toDTO(any())).thenReturn(dto);
 
         mockMvc.perform(post("/api/products")
@@ -65,10 +75,10 @@ class ProductControllerTest {
     }
 
     @Test
-    void shouldReturn400_WhenNameIsNotCosmic() throws Exception {
+    void shouldReturn400_WhenNameIsEmpty() throws Exception {
         ProductDTO dto = new ProductDTO();
-        dto.setName("Simple Table");
-        dto.setPrice(100.0);
+        dto.setName("");
+        dto.setPrice(BigDecimal.valueOf(100.0));
 
         mockMvc.perform(post("/api/products")
                         .contentType(MediaType.APPLICATION_JSON)

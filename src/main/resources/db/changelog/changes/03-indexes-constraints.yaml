@@ -1,0 +1,34 @@
+databaseChangeLog:
+  - changeSet:
+      id: 6-add-product-unique-constraint
+      author: cosmo_admin
+      # 👇 Цей блок перевіряє, чи існує вже такий констрейнт
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - uniqueConstraintExists:
+                constraintName: uq_product_name_category
+                tableName: products
+      changes:
+        - addUniqueConstraint:
+            tableName: products
+            columnNames: name, category_id
+            constraintName: uq_product_name_category
+
+  - changeSet:
+      id: 7-add-product-name-index
+      author: cosmo_admin
+      # 👇 Цей блок перевіряє, чи існує вже індекс
+      preConditions:
+        - onFail: MARK_RAN
+        - not:
+            - indexExists:
+                indexName: idx_product_name
+                tableName: products
+      changes:
+        - createIndex:
+            tableName: products
+            indexName: idx_product_name
+            columns:
+              - column:
+                  name: name

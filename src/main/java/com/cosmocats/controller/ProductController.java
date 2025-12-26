@@ -23,8 +23,11 @@ public class ProductController {
 
     @PostMapping
     public ResponseEntity<ProductDTO> create(@Valid @RequestBody ProductDTO dto) {
-        Product product = productMapper.toEntity(dto);
-        Product saved = productService.save(product);
+        // ВИПРАВЛЕННЯ ТУТ:
+        // Ми більше не конвертуємо dto в entity вручну.
+        // Ми передаємо DTO прямо в сервіс, а він там сам розбереться з категорією.
+        Product saved = productService.save(dto);
+
         return new ResponseEntity<>(productMapper.toDTO(saved), HttpStatus.CREATED);
     }
 

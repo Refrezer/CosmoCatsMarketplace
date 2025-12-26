@@ -1,0 +1,58 @@
+databaseChangeLog:
+  # 1. Спочатку вставляємо категорії (якщо їх ще немає)
+  - changeSet:
+      id: 4-insert-categories
+      author: cosmo_admin
+      changes:
+        - insert:
+            tableName: categories
+            columns:
+              - column: {name: name, value: "Електроніка"}
+              - column: {name: description, value: "Гаджети та девайси"}
+        - insert:
+            tableName: categories
+            columns:
+              - column: {name: name, value: "Одяг"}
+              - column: {name: description, value: "Брендові шмотки"}
+
+  # 2. ВАЖЛИВО! Додаємо відсутні колонки ПЕРЕД тим, як вставляти продукти
+  - changeSet:
+      id: 4-add-missing-columns-to-products-v2
+      author: cosmo_admin
+      changes:
+        - addColumn:
+            tableName: products
+            columns:
+              - column:
+                  name: description
+                  type: text
+              - column:
+                  name: stock_quantity
+                  type: int
+                  defaultValue: 0
+
+        # Змінюємо тип price на сумісний з BigDecimal
+        - modifyDataType:
+            tableName: products
+            columnName: price
+            newDataType: decimal(19, 2)
+
+  # 3. Тепер спокійно вставляємо продукти (бо колонки вже є)
+  - changeSet:
+      id: 5-insert-products
+      author: cosmo_admin
+      changes:
+        - insert:
+            tableName: products
+            columns:
+              - column: {name: name, value: "iPhone 15"}
+              - column: {name: price, valueNumeric: 999.99}
+              - column: {name: category_id, valueComputed: "(SELECT id FROM categories WHERE name='Електроніка')"}
+              - column: {name: stock_quantity, valueNumeric: 10} # Тепер це спрацює!
+        - insert:
+            tableName: products
+            columns:
+              - column: {name: name, value: "Худі Nike"}
+              - column: {name: price, valueNumeric: 50.00}
+              - column: {name: category_id, valueComputed: "(SELECT id FROM categories WHERE name='Одяг')"}
+              - column: {name: stock_quantity, valueNumeric: 100}

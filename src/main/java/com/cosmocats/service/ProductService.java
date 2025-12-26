@@ -1,33 +1,57 @@
 package com.cosmocats.service;
 
+import com.cosmocats.domain.Category;
 import com.cosmocats.domain.Product;
+import com.cosmocats.dto.ProductDTO;
+import com.cosmocats.mapper.ProductMapper;
+import com.cosmocats.repository.CategoryRepository;
+import com.cosmocats.repository.ProductRepository;
+import jakarta.persistence.EntityNotFoundException;
+import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
-import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.atomic.AtomicLong;
+import java.util.List;
 
 @Service
+@RequiredArgsConstructor
 public class ProductService {
 
-    private final Map<Long, Product> repository = new ConcurrentHashMap<>();
-    private final AtomicLong idGenerator = new AtomicLong(1);
+    private final ProductRepository productRepository;
+    private final CategoryRepository categoryRepository;
+    private final ProductMapper productMapper;
 
-    public Product save(Product product) {
-        product.setId(idGenerator.getAndIncrement());
-        repository.put(product.getId(), product);
-        return product;
-    }
-
-    public Product getById(Long id) {
-        return repository.get(id);
-    }
-
+    @Transactional(readOnly = true)
     public List<Product> getAll() {
-        return new ArrayList<>(repository.values());
+        return productRepository.findAll();
     }
 
+    // 👇 Ось цей метод, який губився
+    @Transactional(readOnly = true)
+    public Product getById(Long id) {
+        return productRepository.findById(id).orElse(null);
+    }
+
+    @Transactional
+    public Product save(ProductDTO dto) {
+        Product product = productMapper.toEntity(dto);
+
+        Category category = categoryRepository.findById(dto.getCategoryId())
+                .orElseThrow(() -> new EntityNotFoundException("Category not found with id: " + dto.getCategoryId()));
+
+        product.setCategory(category);
+
+        return productRepository.save(product);
+    }
+
+    // Метод save для чистого entity (може знадобитися для тестів)
+    @Transactional
+    public Product save(Product product) {
+        return productRepository.save(product);
+    }
+
+    @Transactional
     public void delete(Long id) {
-        repository.remove(id);
+        productRepository.deleteById(id);
     }
 }
